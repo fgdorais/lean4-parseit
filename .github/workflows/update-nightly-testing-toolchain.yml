@@ -33,13 +33,28 @@ jobs:
           fi
           CURRENT_TOOLCHAIN=$(tr -d '\n' < lean-toolchain)
 
-          if [ "$CURRENT_TOOLCHAIN" = "$REQUESTED_TOOLCHAIN" ]; then
+          # Dependencies whose tracked branch has moved past the pinned revision.
+          STALE=$(jq -r \
+            '.packages[] | select(.type == "git") | "\(.url) \(.inputRev) \(.rev)"' \
+            lake-manifest.json |
+            while read -r URL REF REV; do
+              TIP=$(git ls-remote "$URL" "refs/heads/$REF" | head -n 1 | cut -f1)
+              if [ -n "$TIP" ] && [ "$TIP" != "$REV" ]; then echo "$URL"; fi
+            done)
+
+          if [ "$CURRENT_TOOLCHAIN" = "$REQUESTED_TOOLCHAIN" ] && [ -z "$STALE" ]; then
             echo "updated=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          if [ -n "$STALE" ]; then echo "Stale dependencies:"; echo "$STALE"; fi
 
+          if [ "$CURRENT_TOOLCHAIN" = "$REQUESTED_TOOLCHAIN" ]; then
+            TITLE="chore: update dependencies"
+          else
+            TITLE="chore: update toolchain to ${REQUESTED_TOOLCHAIN#leanprover/lean4:}"
+          fi
           echo "$REQUESTED_TOOLCHAIN" > lean-toolchain
-          echo "toolchain_rev=${REQUESTED_TOOLCHAIN#leanprover/lean4:}" >> "$GITHUB_OUTPUT"
+          echo "title=$TITLE" >> "$GITHUB_OUTPUT"
           echo "updated=true" >> "$GITHUB_OUTPUT"
 
       - name: Install Lean
@@ -56,10 +71,14 @@ jobs:
       - name: Commit update
         if: steps.toolchain.outputs.updated == 'true'
         env:
-          TOOLCHAIN_REV: ${{ steps.toolchain.outputs.toolchain_rev }}
+          TITLE: ${{ steps.toolchain.outputs.title }}
         run: |
           git config user.name "${{ github.actor }}"
           git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
           git add lean-toolchain lake-manifest.json
-          git commit -m "chore: update toolchain to ${TOOLCHAIN_REV}"
+          if git diff --cached --quiet; then
+            echo "Nothing to update."
+            exit 0
+          fi
+          git commit -m "$TITLE"
           git push origin nightly-testing
