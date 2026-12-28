@@ -145,7 +145,7 @@ def message : UInt8 → MIDI.Parser Message
     -- the low bits come first
     let low ← dataByte
     let high ← dataByte
-    return .pitchBend ⟨128 * high + low, by omega⟩
+    return .pitchBend ⟨128 * high + low, by lia⟩
   | _ => throwUnexpected
 
 /--
