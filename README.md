@@ -38,7 +38,7 @@ def parseSum : Parser (Error.Basic CharIterator) CharIterator Char Int :=
 ```
 
 The `ParseItExamples` directory contains more elaborate parsers: a BNF parser that parses its own syntax,
-a JSON validator and a Roman numeral parser.
+a JSON validator, a Roman numeral parser, and a balanced brackets parser with a proof of correctness.
 
 New to ParseIt? Start with the [tutorial](TUTORIAL.md). Coming from lean4-parser? See
 [MIGRATION.md](MIGRATION.md).
