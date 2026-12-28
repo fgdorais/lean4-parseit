@@ -292,8 +292,8 @@ def sum : TokP Nat := do
 
 ## Where to go next
 
-* The [`ParseItExamples`](ParseItExamples) directory has complete parsers for BNF, JSON and Roman
-  numerals.
+* The [`ParseItExamples`](ParseItExamples) directory has complete parsers for BNF, JSON, Roman
+  numerals and MIDI files. The last one parses bytes instead of characters.
 * `ParseIt.Char.Unicode` has parsers for Unicode general categories, scripts and other character
   properties, and case-insensitive matching.
 * The [source documentation](https://www.dorais.org/lean4-parseit/doc/) describes every combinator.
