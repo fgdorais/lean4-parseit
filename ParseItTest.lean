@@ -9,6 +9,7 @@ import ParseItTest.Roman
 import ParseItTest.JSON
 import ParseItTest.BNF
 import ParseItTest.MIDI
+import ParseItTest.Lambda
 import ParseItTest.Catalan
 import ParseItTest.Readme
 import ParseItTest.Tutorial
