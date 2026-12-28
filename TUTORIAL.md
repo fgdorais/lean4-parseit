@@ -293,8 +293,8 @@ def sum : TokP Nat := do
 ## Where to go next
 
 * The [`ParseItExamples`](ParseItExamples) directory has complete parsers for BNF, JSON, Roman
-  numerals and lambda calculus. The last one returns terms with proofs that their variables are in
-  scope.
+  numerals, MIDI files and lambda calculus. The MIDI parser reads bytes instead of characters, and
+  the lambda calculus parser returns terms with proofs that their variables are in scope.
 * `ParseIt.Char.Unicode` has parsers for Unicode general categories, scripts and other character
   properties, and case-insensitive matching.
 * The [source documentation](https://www.dorais.org/lean4-parseit/doc/) describes every combinator.
